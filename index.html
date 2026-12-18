@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090909">
+<title>TomOS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:white;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.phone{height:100dvh;width:100%;max-width:430px;margin:auto;background:#090909;position:relative;overflow:hidden}
+.status{height:48px;padding:14px 25px;display:flex;justify-content:space-between;font-size:14px}
+.screen{padding:20px 25px}
+.date{font-size:16px;color:#aaa}
+.clock{font-size:76px;font-weight:300;letter-spacing:-4px;margin-top:5px}
+.lock{height:calc(100% - 48px);background:linear-gradient(160deg,#333,#111 55%,#050505);border-radius:0 0 25px 25px}
+.unlock{position:absolute;bottom:45px;left:0;width:100%;text-align:center;color:#ddd;font-size:14px}
+.home{display:none;height:calc(100% - 48px);background:radial-gradient(ellipse at top,#303030,#101010 55%,#050505)}
+.greeting{font-size:28px;font-weight:600;margin:25px 0 35px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 12px}
+.app{text-align:center;font-size:12px;color:#ddd;cursor:pointer}
+.icon{width:60px;height:60px;margin:auto auto 8px;border-radius:18px;background:linear-gradient(145deg,#555,#222);display:grid;place-items:center;font-size:25px;border:1px solid #666}
+.dock{position:absolute;bottom:22px;left:20px;right:20px;padding:14px;background:#ffffff20;backdrop-filter:blur(20px);border-radius:25px;display:flex;justify-content:space-around}
+.dock .icon{margin:0}
+.appview{display:none;position:absolute;inset:48px 0 0;background:#111;padding:25px}
+.appview h2{font-size:28px}
+.back{border:0;background:#333;color:white;padding:10px 17px;border-radius:20px}
+.content{margin-top:30px;color:#ddd}
+</style>
+</head>
+<body>
+<div class="phone">
+ <div class="status"><span id="time">9:41</span><span>●●●  Wi-Fi  ▰</span></div>
+ <div class="lock" id="lock" onclick="unlock()">
+  <div class="screen">
+   <div class="date" id="date"></div>
+   <div class="clock" id="clock">9:41</div>
+  </div>
+  <div class="unlock">Tap anywhere to unlock ↑</div>
+ </div>
+ <div class="home" id="home">
+  <div class="screen">
+   <div class="greeting">Welcome to TomOS.</div>
+   <div class="apps" id="apps"></div>
+  </div>
+  <div class="dock" id="dock"></div>
+ </div>
+ <div class="appview" id="appview">
+  <button class="back" onclick="closeApp()">‹ Home</button>
+  <h2 id="apptitle"></h2>
+  <div class="content" id="appcontent"></div>
+ </div>
+</div>
+<script>
+const appList=[
+ ["Calculator","🧮"],["Browser","🌐"],["Messages","💬"],["Settings","⚙️"],
+ ["Photos","🌄"],["Music","♫"],["Notes","📝"],["Weather","☀️"]
+];
+function draw(){
+ apps.innerHTML=appList.map(a=>`<div class="app" onclick="openApp('${a[0]}')"><div class="icon">${a[1]}</div>${a[0]}</div>`).join("");
+ dock.innerHTML=["☎️","✉️","🌐","⚙️"].map((a,i)=>`<div class="icon" onclick="openApp('${["Phone","Messages","Browser","Settings"][i]}')">${a}</div>`).join("");
+}
+function unlock(){lock.style.display="none";home.style.display="block"}
+function closeApp(){appview.style.display="none"}
+function openApp(name){
+ appview.style.display="block";apptitle.textContent=name;
+ let content={
+  Calculator:'<input id="calc" placeholder="Enter calculation" style="padding:15px;width:100%;background:#222;color:white;border:0;border-radius:12px"><button class="back" onclick="try{calc.value=String(Function(\'return \'+calc.value)())}catch(e){calc.value=\'Error\'}">Calculate</button>',
+  Browser:'<input placeholder="Search the web" style="padding:15px;width:100%;background:#222;color:white;border:0;border-radius:12px" onkeydown="if(event.key===\'Enter\')window.open(\'https://www.google.com/search?q=\'+encodeURIComponent(this.value))">',
+  Messages:'<p>Welcome to TomOS Messages.</p><input placeholder="Write a message..." style="padding:15px;width:100%;background:#222;color:white;border:0;border-radius:12px">',
+  Settings:'<p>TomOS</p><p>Version 1.0</p><p>Appearance: Dark</p>',
+  Photos:'<p>Your photo library will appear here.</p>',
+  Music:'<p>Your music library will appear here.</p>',
+  Notes:'<textarea placeholder="Write a note..." style="width:100%;height:180px;background:#222;color:white;padding:15px;border:0;border-radius:12px"></textarea>',
+  Weather:'<p>Weather information coming soon.</p>',
+  Phone:'<p>TomOS Phone</p>'
+ };
+ appcontent.innerHTML=content[name]||'<p>Welcome to TomOS.</p>';
+}
+function update(){
+ let d=new Date();let t=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ clock.textContent=t;time.textContent=t;
+ date.textContent=d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
+}
+draw();update();setInterval(update,1000);
+</script>
+</body>
+</html>
